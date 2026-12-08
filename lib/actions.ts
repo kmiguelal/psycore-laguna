@@ -58,3 +58,103 @@ export async function addPatient(form: FormData) {
   if (error) redirect(`/dashboard?error=${error.message.includes("PATIENT_LIMIT") ? "limit" : "1"}`);
   redirect("/dashboard");
 }
+
+export async function addAppointment(form: FormData) {
+  const { db } = await requireUser();
+  const { data: account } = await db.rpc("my_account");
+  if (!account) redirect("/planes");
+  const { error } = await db.from("appointments").insert({
+    organization_id: account.id,
+    patient_id: text(form, "patient_id"),
+    starts_at: text(form, "starts_at"),
+    duration_minutes: Number(text(form, "duration_minutes") || "50"),
+    meeting_url: text(form, "meeting_url") || null,
+    status: "scheduled",
+  });
+  redirect(error ? "/dashboard?error=1" : "/dashboard");
+}
+
+export async function saveClinicalNote(form: FormData) {
+  const { db } = await requireUser();
+  const { data: account } = await db.rpc("my_account");
+  if (!account) redirect("/planes");
+  const { error } = await db.from("clinical_notes").insert({
+    organization_id: account.id,
+    patient_id: text(form, "patient_id"),
+    title: text(form, "title"),
+    body: text(form, "body"),
+  });
+  redirect(error ? "/dashboard?error=1" : "/dashboard");
+}
+
+export async function submitQuestionnaire(form: FormData) {
+  const { db } = await requireUser();
+  const { data: account } = await db.rpc("my_account");
+  if (!account) redirect("/planes");
+  const answers = Object.fromEntries([...form.entries()].filter(([k]) => k.startsWith("answer_")).map(([k, v]) => [k, v]));
+  const { error } = await db.from("questionnaire_responses").insert({
+    organization_id: account.id,
+    patient_id: text(form, "patient_id"),
+    name: text(form, "name"),
+    answers,
+  });
+  redirect(error ? "/dashboard?error=1" : "/dashboard");
+}
+
+export async function createReport(form: FormData) {
+  const { db } = await requireUser();
+  const { data: account } = await db.rpc("my_account");
+  if (!account) redirect("/planes");
+  const { error } = await db.from("clinical_reports").insert({
+    organization_id: account.id,
+    patient_id: text(form, "patient_id"),
+    title: text(form, "title"),
+    findings: text(form, "findings"),
+  });
+  redirect(error ? "/dashboard?error=1" : "/dashboard");
+}
+
+export async function saveDiagnosis(form: FormData) {
+  const { db } = await requireUser();
+  const { data: account } = await db.rpc("my_account");
+  if (!account) redirect("/planes");
+  const { error } = await db.from("diagnoses").insert({
+    organization_id: account.id,
+    patient_id: text(form, "patient_id"),
+    code: text(form, "code"),
+    description: text(form, "description"),
+  });
+  redirect(error ? "/dashboard?error=1" : "/dashboard");
+}
+
+export async function savePayment(form: FormData) {
+  const { db } = await requireUser();
+  const { data: account } = await db.rpc("my_account");
+  if (!account) redirect("/planes");
+  const { error } = await db.from("payments").insert({
+    organization_id: account.id,
+    patient_id: text(form, "patient_id"),
+    amount_mxn: Number(text(form, "amount_mxn")),
+    method: text(form, "method"),
+    status: text(form, "status"),
+  });
+  redirect(error ? "/dashboard?error=1" : "/dashboard");
+}
+
+export async function addConsent(form: FormData) {
+  const { db, user } = await requireUser();
+  const { data: account } = await db.rpc("my_account");
+  if (!account) redirect("/planes");
+  const name = text(form, "signer_name");
+  const signature = text(form, "signature");
+  if (name.length < 2 || signature.length < 2) redirect("/dashboard?error=1");
+  const { error } = await db.from("consents").insert({
+    organization_id: account.id,
+    patient_id: text(form, "patient_id"),
+    document_name: text(form, "document_name"),
+    signer_name: name,
+    signature_text: signature,
+    signed_by: user.id,
+  });
+  redirect(error ? "/dashboard?error=1" : "/dashboard");
+}

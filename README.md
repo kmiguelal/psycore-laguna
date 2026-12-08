@@ -17,9 +17,13 @@ Sitio público de marketing, registro y planes. Next.js + Supabase.
 Incluido: landing, blog, FAQ, testimonios, contacto y demo (leads), SEO, analítica con consentimiento,
 registro, verificación, selección de plan, prueba de 14 días, límite de pacientes, feature flags, SuperAdmin.
 
-Pendiente: onboarding, dashboard de ventas, Stripe, automatización de correos, referidos, afiliados, IA,
-módulos clínicos y service worker. Solo `max_patients` se hace cumplir; los demás límites y los flags
-se guardan y se consultan, y se aplicarán cuando exista cada módulo.
+Incluido en esta versión: pacientes, agenda, expedientes clínicos, cuestionarios, reportes,
+diagnósticos, teleconsulta mediante enlace, registro de pagos, consentimientos con firma textual
+y PWA instalable.
+
+Pendiente: Stripe real, automatización de correos, referidos, afiliados, IA, onboarding completo,
+dashboard de ventas y firma electrónica con certificado. Los límites dinámicos aplicables a cada
+módulo se leen desde `subscription_features` y los flags se mantienen por plan u organización.
 
 ## Antes de producción
 - Completar el aviso de privacidad (datos de salud).

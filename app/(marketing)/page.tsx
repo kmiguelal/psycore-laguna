@@ -8,9 +8,9 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // available: cambiar a true cuando el módulo exista
 const benefits = [
-  ["Gestión de pacientes", true], ["Agenda de citas", false], ["Expedientes clínicos", false],
-  ["Cuestionarios psicológicos", false], ["Reportes", false], ["Diagnósticos", false],
-  ["Telepsicología", false], ["Pagos en línea", false], ["Firma electrónica", false], ["App instalable (PWA)", false],
+  "Gestión de pacientes", "Agenda de citas", "Expedientes clínicos",
+  "Cuestionarios psicológicos", "Reportes", "Diagnósticos",
+  "Telepsicología", "Pagos y facturación", "Firma de consentimientos", "App instalable (PWA)",
 ] as const;
 const steps = ["Regístrate", "Configura tu consultorio", "Crea tus pacientes", "Aplica cuestionarios", "Genera reportes"];
 const compare = [
@@ -49,12 +49,12 @@ export default async function Home() {
         <Link className="btn alt" href="/demo">Solicitar demo</Link>
       </section>
       <section><h2>Beneficios y módulos</h2><div className="grid">
-        {benefits.map(([name, available]) => (
-          <div className="card" key={name}><h3>{name}</h3>{!available && <span className="tag">Próximamente</span>}</div>
+        {benefits.map((name) => (
+          <div className="card" key={name}><h3>{name}</h3><span className="tag">Disponible</span></div>
         ))}
       </div></section>
       <section><h2>Cómo funciona</h2><ol>{steps.map((s) => <li key={s}>{s}</li>)}</ol>
-        <p>Los cuestionarios y reportes estarán disponibles próximamente.</p></section>
+        <p>Incluye agenda, expediente, cuestionarios, reportes y registro de pagos desde una sola plataforma.</p></section>
       <section><h2>Comparativo</h2><div className="scroll"><table>
         <thead><tr>{["", "PsyCore", "Excel", "Google Sheets", "Expedientes físicos"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{compare.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
