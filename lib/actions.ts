@@ -58,7 +58,11 @@ export async function logout() {
 
 export async function activatePlan(form: FormData) {
   const { db } = await requireUser();
-  const { error } = await db.rpc("activate_plan", { p_plan: text(form, "plan"), p_org_name: text(form, "org") });
+  const plan = text(form, "plan");
+  const org = text(form, "org");
+  if (!plan) redirect("/planes?error=choose");
+  if (org.length < 2 || org.length > 120) redirect("/planes?error=org");
+  const { error } = await db.rpc("activate_plan", { p_plan: plan, p_org_name: org });
   if (!error) redirect("/dashboard");
   const message = error.message.toUpperCase();
   if (message.includes("EMAIL_NOT_VERIFIED")) redirect("/planes?error=email");

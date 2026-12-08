@@ -17,6 +17,8 @@ insert into platform_admins values ('00000000-0000-0000-0000-0000000000ad');
 
 set role authenticated;
 set app.uid = '00000000-0000-0000-0000-00000000000c';
+select check_that(has_table_privilege(current_user, 'public.plans', 'select'), 'la API puede leer planes');
+select check_that((select count(*) from plans where is_active) = 2, 'los planes activos son visibles');
 select expect_error($$select activate_plan('free','Consultorio C')$$, 'EMAIL_NOT_VERIFIED');
 
 set app.uid = '00000000-0000-0000-0000-00000000000a';
@@ -52,6 +54,8 @@ set role authenticated; set app.uid = '00000000-0000-0000-0000-00000000000b';
 select check_that(my_account()->>'plan' = 'free', 'trial vencido cae a gratis');
 
 set role anon; set app.uid = '';
+select check_that(has_table_privilege(current_user, 'public.plans', 'select'), 'el sitio público puede leer planes');
+select check_that((select count(*) from plans where is_active) = 2, 'anon puede listar planes disponibles');
 select submit_lead('Ana','ana@example.com','','demo','hola',true) from generate_series(1,3);
 select expect_error($$select submit_lead('Ana','ana@example.com','','demo','',true)$$, 'RATE_LIMITED');
 select expect_error($$select submit_lead('Ana','x@example.com','','demo','',false)$$, 'CONSENT_REQUIRED');

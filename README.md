@@ -3,7 +3,7 @@
 Sitio público de marketing, registro y planes. Next.js + Supabase.
 
 ## Puesta en marcha
-1. Crea un proyecto en Supabase y ejecuta `supabase/migrations/0001_init.sql` en el SQL Editor.
+1. Crea un proyecto en Supabase y ejecuta, en orden, `0001_init.sql`, `0002_clinical_modules.sql` y `0003_api_grants.sql` desde `supabase/migrations/`.
 2. `cp .env.example .env.local` y llena la URL y la anon key. No se usa la service_role key.
 3. En Supabase > Authentication: deja activada la confirmación de correo, mínimo de contraseña 10,
    y en URL Configuration agrega `<tu-url>/auth/confirm`.
