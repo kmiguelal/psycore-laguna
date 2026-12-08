@@ -26,6 +26,7 @@ export async function userDb() {
 }
 
 export async function requireUser() {
+  if (!configured()) redirect("/login?error=setup");
   const db = await userDb();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");

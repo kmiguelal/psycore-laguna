@@ -20,6 +20,7 @@ export async function sendLead(form: FormData) {
 export async function register(form: FormData) {
   const password = String(form.get("password") ?? "");
   if (password.length < 10) redirect("/registro?error=password");
+  if (!configured()) redirect("/registro?error=setup");
   const db = await userDb();
   const { error } = await db.auth.signUp({
     email: text(form, "email"), password,
@@ -29,6 +30,7 @@ export async function register(form: FormData) {
 }
 
 export async function login(form: FormData) {
+  if (!configured()) redirect("/login?error=setup");
   const db = await userDb();
   const { error } = await db.auth.signInWithPassword({
     email: text(form, "email"), password: String(form.get("password") ?? ""),
