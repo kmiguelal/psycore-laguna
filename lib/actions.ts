@@ -32,10 +32,22 @@ export async function register(form: FormData) {
 export async function login(form: FormData) {
   if (!configured()) redirect("/login?error=setup");
   const db = await userDb();
+  const email = text(form, "email");
   const { error } = await db.auth.signInWithPassword({
-    email: text(form, "email"), password: String(form.get("password") ?? ""),
+    email, password: String(form.get("password") ?? ""),
   });
-  redirect(error ? "/login?error=1" : "/dashboard");
+  if (!error) redirect("/dashboard");
+  const code = error.code ?? "";
+  if (code === "email_not_confirmed" || error.message.toLowerCase().includes("email not confirmed")) {
+    redirect(`/login?error=confirm&email=${encodeURIComponent(email)}`);
+  }
+  if (code === "invalid_credentials" || error.message.toLowerCase().includes("invalid login")) {
+    redirect(`/login?error=credentials&email=${encodeURIComponent(email)}`);
+  }
+  if (code === "over_request_rate_limit" || error.status === 429) {
+    redirect(`/login?error=rate&email=${encodeURIComponent(email)}`);
+  }
+  redirect(`/login?error=1&email=${encodeURIComponent(email)}`);
 }
 
 export async function logout() {
