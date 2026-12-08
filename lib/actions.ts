@@ -59,7 +59,15 @@ export async function logout() {
 export async function activatePlan(form: FormData) {
   const { db } = await requireUser();
   const { error } = await db.rpc("activate_plan", { p_plan: text(form, "plan"), p_org_name: text(form, "org") });
-  redirect(error ? "/planes?error=1" : "/dashboard");
+  if (!error) redirect("/dashboard");
+  const message = error.message.toUpperCase();
+  if (message.includes("EMAIL_NOT_VERIFIED")) redirect("/planes?error=email");
+  if (message.includes("PLAN_UNAVAILABLE")) redirect("/planes?error=plan");
+  if (error.code === "23505" || message.includes("DUPLICATE KEY")) redirect("/planes?error=existing");
+  if (error.code === "PGRST301" || error.code === "PGRST302") {
+    redirect("/planes?error=session");
+  }
+  redirect("/planes?error=server");
 }
 
 export async function addPatient(form: FormData) {
